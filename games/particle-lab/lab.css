@@ -73,42 +73,47 @@ h3 { font-size:1rem; }
 .workbench { display:grid; grid-template-columns:220px minmax(0,1fr); gap:12px; align-items:start; }
 .palettePanel, .workspace, #challengePanel, #tutorial { background:var(--panel); border:1px solid var(--border); border-radius:12px; }
 .palettePanel { padding:10px; }
-#paletteToggle { display:flex; width:100%; gap:7px; align-items:center; text-align:left; font-weight:650; background:#1b2829; }
-#paletteToggle::after { content:'−'; margin-left:auto; color:var(--muted); }
-#paletteToggle[aria-expanded=false]::after { content:'+'; }
-#activeMaterial { font:11px var(--data); color:var(--mint); margin-left:auto; }
-#materials { display:grid; gap:7px; padding-top:8px; }
-.materialGroup h3, .eyebrow {
-  font:650 .76rem var(--data);
-  color:var(--mint);
-  text-transform:uppercase;
-  letter-spacing:.075em;
+#materials, #extraMaterials {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
 }
-.materialGroup h3 { color:var(--muted); padding:0 0 4px 2px; }
-.materialGroup > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
-#materials button {
+#materials button, #extraMaterials button {
   display:flex;
   align-items:center;
-  gap:7px;
+  gap:6px;
   min-width:0;
-  padding:6px 7px;
+  min-height:44px;
+  padding:5px 7px;
   font-size:.85rem;
-  min-height:35px;
-  text-align:left;
 }
-.swatch {
+.materialIcon {
+  display:grid;
+  place-items:center;
   flex:none;
-  width:12px;
-  height:12px;
+  width:23px;
+  height:23px;
+  color:#112423;
+  border:1px solid #ffffff50;
+  border-radius:5px;
   background:var(--chip);
-  border:1px solid #ffffff36;
-  border-radius:3px;
-  box-shadow:inset 0 2px #ffffff29,0 0 0 1px #152422;
+  font-size:14px;
+  line-height:1;
 }
-.swatch.liquid { border-radius:65% 30% 58% 55%; transform:rotate(-23deg); }
-.swatch.gas { border-radius:50%; border-style:dotted; }
-.swatch.powder { border-radius:50% 30% 55% 40%; box-shadow:3px -2px 0 -1px var(--chip); }
-#materialHelp { margin:8px 2px 3px; color:var(--muted); min-height:2.8em; font-size:.83rem; }
+.materialInfo { margin:8px 2px 2px; color:var(--muted); font-size:.83rem; }
+#activeMaterial { color:var(--sand); margin-right:3px; }
+#materialReactions { display:flex; flex-wrap:wrap; gap:4px; }
+#materialReactions span { padding:1px 5px; margin-top:3px; background:#101a1c; border-radius:4px; }
+#advancedMaterials, #advancedTools { color:var(--muted); font-size:.84rem; }
+#advancedMaterials summary, #advancedTools summary {
+  display:flex; align-items:center; gap:6px; min-height:32px; cursor:pointer;
+}
+#advancedMaterials summary::before, #advancedTools summary::before { content:'▸'; color:var(--mint); }
+#advancedMaterials[open] summary::before, #advancedTools[open] summary::before { content:'▾'; }
+#advancedMaterials.selected-advanced summary { color:var(--sand); }
+#advancedTools { grid-area:advanced; margin-top:5px; }
+#advancedTools .row { margin-bottom:5px; }
+.eyebrow { font:650 .76rem var(--data); color:var(--mint); text-transform:uppercase; letter-spacing:.075em; }
 .brushSetting {
   display:grid;
   grid-template-columns:1fr auto;
@@ -128,7 +133,7 @@ h3 { font-size:1rem; }
 #tools button, .simulationBar button, .simulationBar select { font-size:.87rem; }
 .canvasWrap {
   position:relative;
-  width:min(100%, max(480px, calc((100dvh - 315px) * 1.5)));
+  width:min(100%, max(460px, calc((100dvh - 245px) * 1.5)));
   aspect-ratio:3/2;
   margin:0 auto;
   overflow:hidden;
@@ -138,19 +143,8 @@ h3 { font-size:1rem; }
   box-shadow:0 0 0 3px #101819, 0 6px 16px #07121277;
 }
 canvas { display:block; width:100%; height:100%; touch-action:none; cursor:crosshair; }
-#stageTag {
-  position:absolute;
-  top:5px;
-  right:5px;
-  padding:3px 5px;
-  border-radius:4px;
-  background:#141e20d9;
-  color:#c8d4d1;
-  pointer-events:none;
-  font:clamp(8px,1.5vw,11px) var(--data);
-}
 .readings { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 10px; padding:7px 2px; color:var(--muted); font:.76rem var(--data); }
-.simulationBar { border-top:1px solid var(--border); padding-top:8px; }
+.simulationBar { margin-top:7px; }
 .simulationBar label, .settingsBar label, .menuSettings label { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:.87rem; }
 .spacer { flex:1; }
 .settingsBar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin:10px 0; }
@@ -159,15 +153,16 @@ footer { border-top:1px solid var(--border); padding-top:10px; margin-top:10px; 
 #status { color:var(--mint); }
 .guide { margin:6px 0 0; }
 .guide summary { cursor:pointer; }
-.guide > div { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:8px 0; }
-kbd, .recipe { font-family:var(--data); }
+.guide > div { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; margin:8px 0; }
+kbd { font-family:var(--data); }
 kbd { border:1px solid var(--border); border-radius:3px; padding:0 3px; }
 #challengePanel, #tutorial { padding:12px; margin-bottom:12px; }
 .challengeHeading, .dialogHead { display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .challengeHeading .eyebrow, .dialogHead .eyebrow { margin-bottom:4px; }
+#reactionList { margin:0; padding-left:20px; }
 #objective { margin:5px 0; }
 .objectiveFooter { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; color:var(--muted); font-size:.84rem; }
-#challengeTime { display:block; width:100%; height:5px; margin-top:8px; accent-color:var(--mint); }
+#challengeProgress { display:block; width:100%; height:5px; margin-top:8px; accent-color:var(--mint); }
 #hintToggle { margin-left:auto; min-height:32px; font-size:.82rem; }
 #hint { margin-top:8px; color:var(--muted); font-size:.88rem; }
 #tutorial { position:relative; padding-right:46px; border-color:#5e8a77; }
@@ -180,7 +175,7 @@ kbd { border:1px solid var(--border); border-radius:3px; padding:0 3px; }
   display:grid;
   place-items:center;
   overflow:auto;
-  background:#0a1416dd;
+  background:#08131580;
   padding:8px;
   text-align:center;
 }
@@ -233,9 +228,12 @@ dialog > p { margin:8px 0; color:var(--muted); font-size:.88rem; }
   .mark { width:20px; height:20px; grid-template-rows:repeat(3,6px); }
   .modes { padding-bottom:8px; margin-bottom:8px; gap:4px; }
   .modes button { font-size:.79rem; padding:5px 7px; }
-  #materials { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; }
-  #materials button { min-height:43px; overflow-wrap:anywhere; }
-  #materialHelp { min-height:0; }
+  #materials, #extraMaterials { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #materials button, #extraMaterials button { justify-content:center; min-height:44px; gap:4px; }
+  .materialIcon { width:19px; height:19px; font-size:12px; }
+  .materialInfo { margin:2px 0; }
+  #materialReactions { display:inline-flex; vertical-align:middle; }
+  #advancedMaterials { margin-top:2px; }
   .brushSetting { display:flex; flex-wrap:wrap; padding:2px 0 0; margin-top:4px; }
   .brushSetting input { flex:1; width:auto; min-width:80px; min-height:32px; }
   #tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -266,7 +264,7 @@ dialog > p { margin:8px 0; color:var(--muted); font-size:.88rem; }
   .workspace {
     display:grid;
     grid-template-columns:minmax(0,1fr) 124px;
-    grid-template-areas:"tools tools" "stage controls" "readings readings";
+    grid-template-areas:"tools tools" "stage controls" "advanced advanced" "readings readings";
     column-gap:7px;
     align-items:start;
   }
@@ -280,6 +278,7 @@ dialog > p { margin:8px 0; color:var(--muted); font-size:.88rem; }
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:4px;
     padding:0;
+    margin-top:0;
     border:0;
   }
   .simulationBar label, #clear { grid-column:1/-1; }
@@ -288,6 +287,19 @@ dialog > p { margin:8px 0; color:var(--muted); font-size:.88rem; }
   .simulationBar button { padding:4px; }
 }
 @media (pointer:coarse) {
-  button, select, #tools button, .simulationBar button, #materials button, #hintToggle { min-height:44px; }
+  button, select, #tools button, .simulationBar button, #materials button, #hintToggle, #advancedTools summary, #advancedMaterials summary { min-height:44px; }
 }
 @media (prefers-reduced-motion:reduce) { #completion.won > div { animation:none; } }
+
+@media (max-width:350px) {
+  #materials button, #extraMaterials button { padding-inline:2px; gap:3px; }
+  .brand p { display:none; }
+}
+#legacyProgress { margin-bottom:8px; color:var(--muted); }
+#levelGrid button[data-state=complete] { background:#244035; }
+
+@media (min-width:851px) and (min-height:650px) {
+  #challengePanel:not([hidden]) ~ .workbench .canvasWrap {
+    width:min(100%,max(460px,calc((100dvh - 438px) * 1.5)));
+  }
+}

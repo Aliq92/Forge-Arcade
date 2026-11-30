@@ -1,41 +1,257 @@
-(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./materials.js'):root.ParticleLabMaterials);if(typeof module==='object'&&module.exports)module.exports=api;else root.ParticleLabChallenges=api;})(typeof globalThis!=='undefined'?globalThis:this,function(E){
+(function(root,factory){
+ const api=factory(typeof module==='object'&&module.exports?require('./materials.js'):root.ParticleLabMaterials);
+ if(typeof module==='object'&&module.exports)module.exports=api;else root.ParticleLabChallenges=api;
+})(globalThis,function(materials){
 'use strict';
-const {World,ID}=E, W=96,H=64;
-const zone=(x,y,w,h,label)=>({x,y,w,h,label});
-const action=(tool,x,y,x2,y2,material,radius=0)=>({tool,x,y,x2,y2,material,radius});
+const {World,ID}=materials;
+const W=96,H=64;
+const {air,sand,water,stone,metal,wood,fire,lava,ice,steam}=ID;
+const zone=(x,y,w,h,material,label)=>({x,y,w,h,material,label});
+const collector=(x,y,r,b,material,label)=>zone(x+1,y,r-x-1,b-y,material,label);
+const draw=(material,x,y,radius=4)=>({tool:'brush',material,x,y,radius});
+const line=(material,x,y,x2,y2,radius=0)=>({tool:'line',material,x,y,x2,y2,radius});
+const thermal=(tool,x,y,radius)=>({tool,x,y,radius});
 const wait=n=>({wait:n});
-function box(w,x,y,r,b){w.rect(x,y,r,b,ID.metal,false,{locked:true});}
-function cup(w,x,y,r,b){w.line(x,y,x,b,ID.metal);w.line(r,y,r,b,ID.metal);w.line(x,b,r,b,ID.metal);}
-function fill(w,x,y,r,b,id,temp){for(let yy=y;yy<=b;yy++)for(let xx=x;xx<=r;xx++)w.set(xx,yy,id,temp);}
-function base(){const w=new World(W,H,23);for(let x=0;x<W;x++){w.set(x,0,ID.metal,20,true);w.set(x,H-1,ID.metal,20,true);}for(let y=0;y<H;y++){w.set(0,y,ID.metal,20,true);w.set(W-1,y,ID.metal,20,true);}return w;}
-const LEVELS=[
- {name:'Sandfall',objective:'Drop 24 grains of sand into the outlined collector.',hint:'Draw a short sand line above the collector, then let gravity work.',materials:[ID.sand],tools:['brush','line'],zones:[zone(32,48,32,12,'Sand collector')],budget:60,maxTicks:900,setup(w){cup(w,31,47,64,60);},solution:[action('line',36,12,59,12,ID.sand),wait(100)],check(s){return s.count(ID.sand,0)>=24;}},
- {name:'Waterworks',objective:'Close the channel outlet and hold 30 water cells in the tank for 200 ticks.',hint:'A vertical stone wall at the open right side keeps water in the tank.',materials:[ID.stone],tools:['brush','line'],zones:[zone(26,39,36,20,'Water tank')],budget:32,maxTicks:900,setup(w){w.line(25,38,25,59,ID.metal,0,{locked:true});w.line(25,59,62,59,ID.metal,0,{locked:true});fill(w,29,15,38,19,ID.water);},solution:[action('line',62,38,62,58,ID.stone),wait(260)],check(s){s.hold=s.count(ID.water,0)>=30?s.hold+1:0;return s.hold>=200;}},
- {name:'The Dam',objective:'Seal the spillway and hold at least 60 water cells for 100 consecutive ticks.',hint:'Build a stone dam across the opening at x 61, from the marker to the floor.',materials:[ID.stone],tools:['brush','line'],zones:[zone(25,30,36,28,'Hold water • 100 ticks')],budget:35,maxTicks:1000,setup(w){w.line(24,29,24,58,ID.metal,0,{locked:true});w.line(24,58,62,58,ID.metal,0,{locked:true});fill(w,27,32,36,41,ID.water);},solution:[action('line',61,29,61,57,ID.stone),wait(170)],check(s){s.hold=s.count(ID.water,0)>=60?s.hold+1:0;return s.hold>=100;}},
- {name:'Icebreaker',objective:'Melt at least 12 ice cells and collect 12 water cells below.',hint:'Heat the ice block once; the meltwater drops into the bowl.',materials:[],tools:['heat'],zones:[zone(37,45,22,14,'Meltwater collector')],budget:12,maxTicks:1000,setup(w){cup(w,36,44,59,59);fill(w,43,27,48,30,ID.ice);},solution:[action('heat',46,29,null,null,null,5),wait(100)],check(s){return s.thermal.ice.size>=12&&s.world.stats.melted>=12&&s.count(ID.water,0)>=12;}},
- {name:'Steam Lift',objective:'Boil 12 water cells and lift 12 steam cells into the upper chamber.',hint:'Heat the water at the base of the sealed lift shaft.',materials:[],tools:['heat'],zones:[zone(38,8,20,15,'Elevated steam chamber')],budget:10,maxTicks:900,setup(w){box(w,37,7,58,56);fill(w,40,52,55,55,ID.water);},solution:[action('heat',48,54,null,null,null,9),wait(90)],check(s){return s.thermal.water.size>=12&&s.world.stats.boiled>=12&&s.count(ID.steam,0)>=12;}},
- {name:'Oil and Water',objective:'Release the separator: collect 60 water cells below and 60 oil cells above.',hint:'Erase the central shelf. Dense water sinks beneath floating oil.',materials:[],tools:['erase'],zones:[zone(31,57,34,2,'Lower water layer'),zone(31,53,34,4,'Upper oil layer')],budget:40,maxTicks:1000,setup(w){box(w,30,26,65,59);fill(w,31,43,64,44,ID.water);fill(w,31,45,64,46,ID.oil);w.line(31,48,64,48,ID.stone);},solution:[action('erase',31,48,64,48),wait(180)],check(s){return s.world.tick>=60&&s.count(ID.water,0)>=60&&s.count(ID.oil,1)>=60&&s.count(ID.oil,0)===0&&s.count(ID.water,1)===0;}},
- {name:'Firebreak',objective:'Cut the hot wooden fuse and preserve the preheated house for 120 ticks while the fire burns.',hint:'Erase the wooden fuse at x 49, then draw a stone wall there before running time.',materials:[ID.stone],tools:['brush','line','erase'],zones:[zone(53,39,15,15,'Protected wooden house')],budget:35,maxTicks:900,setup(w){w.line(20,54,76,54,ID.metal,0,{locked:true});fill(w,53,40,66,53,ID.wood);fill(w,28,50,48,53,ID.wood);fill(w,49,50,52,53,ID.wood);fill(w,44,47,48,49,ID.fire,800);for(let i=0;i<w.cells.length;i++)if(w.cells[i]===ID.wood)w.temp[i]=278;w.set(47,50,ID.wood,450);},solution:[action('erase',49,50,49,53),action('line',49,29,49,53,ID.stone),wait(125)],check(s){return s.world.tick>=120&&s.world.stats.ignited>0&&s.count(ID.wood,0)>=180;}},
- {name:'Lava Crossing',objective:'Build a metal crossing above the lava and catch 20 falling sand grains on it.',hint:'Draw a metal bridge across the marked route at y 39.',materials:[ID.metal],tools:['brush','line'],zones:[zone(35,34,26,5,'Protected crossing')],budget:38,maxTicks:900,setup(w){cup(w,30,41,65,59);fill(w,31,47,64,58,ID.lava);fill(w,38,12,57,13,ID.sand);},solution:[action('line',31,39,64,39,ID.metal),wait(100)],check(s){s.hold=s.count(ID.sand,0)>=20?s.hold+1:0;return s.hold>=30;}},
- {name:'Cooling Chamber',objective:'Transform 30 lava cells into stone inside the construction chamber.',hint:'Cool the contained lava several times to solidify it.',materials:[],tools:['cool'],zones:[zone(37,37,22,20,'Stone construction zone')],budget:12,maxTicks:900,setup(w){box(w,36,36,59,57);fill(w,40,49,55,56,ID.lava);},solution:[action('cool',48,52,null,null,null,12),action('cool',48,52,null,null,null,12),action('cool',48,52,null,null,null,12),wait(20)],check(s){return s.thermal.lava.size>=30&&s.world.stats.cooled>=30&&s.count(ID.stone,0)>=30;}},
- {name:'Pressure Path',objective:'Open the gas valve and guide 18 steam cells through the narrow course into the upper receiver.',hint:'Erase the valve at y 42. The offset baffles leave alternate gaps.',materials:[],tools:['erase'],zones:[zone(39,8,18,12,'Gas receiver')],budget:20,maxTicks:1200,setup(w){box(w,38,7,57,58);w.line(39,42,56,42,ID.stone);w.line(39,32,49,32,ID.metal,0,{locked:true});w.line(46,22,56,22,ID.metal,0,{locked:true});fill(w,40,50,55,55,ID.steam,180);},solution:[action('erase',39,42,56,42),wait(300)],check(s){return s.count(ID.steam,0)>=18;}},
- {name:'Chain Reaction',objective:'Melt 12 ice cells, let water fall to the boiler, then make 12 steam cells reach the receiver.',hint:'Heat the ice, wait for water to land, then heat the bottom boiler.',materials:[],tools:['heat'],zones:[zone(38,8,20,14,'Steam receiver'),zone(38,49,20,8,'Boiler')],budget:20,maxTicks:1300,setup(w){box(w,37,7,58,57);fill(w,43,28,48,31,ID.ice);},solution:[action('heat',46,30,null,null,null,5),wait(60),action('heat',48,55,null,null,null,12),wait(120)],check(s){return s.thermal.ice.size>=12&&s.thermal.water.size>=12&&s.world.stats.melted>=12&&s.world.stats.boiled>=12&&s.count(ID.steam,0)>=12&&s.flowSeen;}},
- {name:'The Grand Laboratory',objective:'Melt and boil 12 ice cells, collect steam above, and turn 20 lava cells into stone in the right chamber.',hint:'Run the left ice-to-steam experiment; cool the separate lava chamber on the right.',materials:[ID.metal,ID.stone],tools:['heat','cool','brush','line'],zones:[zone(15,8,20,14,'Steam collector'),zone(61,38,20,19,'Stone collector'),zone(15,49,20,8,'Boiler')],budget:70,maxTicks:1600,setup(w){box(w,14,7,35,57);fill(w,20,28,25,31,ID.ice);box(w,60,37,81,57);fill(w,64,49,77,56,ID.lava);},solution:[action('heat',23,30,null,null,null,5),wait(60),action('heat',25,55,null,null,null,12),action('cool',71,52,null,null,null,12),action('cool',71,52,null,null,null,12),action('cool',71,52,null,null,null,12),wait(140)],check(s){return s.world.stats.melted>=12&&s.world.stats.boiled>=12&&s.thermal.lava.size>=20&&s.world.stats.cooled>=20&&s.count(ID.steam,0)>=12&&s.count(ID.stone,1)>=20&&s.flowSeen;}}
-];
-class Session{
- constructor(index=0){this.index=Math.max(0,Math.min(11,index|0));this.retry();}
- retry(){this.level=LEVELS[this.index];this.world=base();this.level.setup(this.world);for(let i=0;i<this.world.cells.length;i++)if(this.world.cells[i]===ID.metal)this.world.locked[i]=1;this.status='playing';this.progress=this.level.objective;this.edits=0;this.budget=this.level.budget;this.hold=0;this.flowSeen=false;this.thermal={ice:new Set(),water:new Set(),lava:new Set()};return this;}
- measure(){const q=this;return [`Sand collected: ${q.count(ID.sand,0)}/24`,`Water collected: ${q.count(ID.water,0)}/30 · Held: ${q.hold}/200 ticks`,`Containment: ${q.hold}/100 ticks`,`Ice melted: ${q.world.stats.melted}/12 · Water collected: ${q.count(ID.water,0)}/12`,`Water boiled: ${q.world.stats.boiled}/12 · Steam collected: ${q.count(ID.steam,0)}/12`,`Water below: ${q.count(ID.water,0)}/60 · Oil above: ${q.count(ID.oil,1)}/60`,`House intact: ${q.count(ID.wood,0)}/196 · Protected: ${Math.min(q.world.tick,120)}/120 ticks`,`Sand on crossing: ${q.count(ID.sand,0)}/20 · Stable: ${q.hold}/30 ticks`,`Lava solidified: ${q.count(ID.stone,0)}/30`,`Steam collected: ${q.count(ID.steam,0)}/18`,`Melted: ${q.world.stats.melted}/12 · Flow: ${q.flowSeen?"yes":"pending"} · Steam: ${q.count(ID.steam,0)}/12`,`Steam: ${q.count(ID.steam,0)}/12 · Stone: ${q.count(ID.stone,1)}/20`][this.index];}
- count(id,z){return this.world.count(id,this.level.zones[z]);}
- apply(a){if(this.status!=='playing'||!a||!this.level.tools.includes(a.tool))return false;const thermal=a.tool==='heat'||a.tool==='cool',erase=a.tool==='erase';if(!thermal&&!erase&&!this.level.materials.includes(a.material))return false;if(this.index===0&&Math.max(a.y,a.y2||a.y)+(a.radius||0)>=30)return false;
- const x=Math.round(a.x),y=Math.round(a.y),x2=Number.isFinite(a.x2)?Math.round(a.x2):x,y2=Number.isFinite(a.y2)?Math.round(a.y2):y,r=Math.max(0,Math.min(12,Math.round(a.radius||0)));if(![x,y,x2,y2].every(Number.isFinite)||Math.min(x,x2)<1||Math.max(x,x2)>=W-1||Math.min(y,y2)<1||Math.max(y,y2)>=H-1)return false;
- const points=new Set(),add=(cx,cy)=>{for(let yy=cy-r;yy<=cy+r;yy++)for(let xx=cx-r;xx<=cx+r;xx++)if(xx>0&&xx<W-1&&yy>0&&yy<H-1&&(xx-cx)**2+(yy-cy)**2<=r*r)points.add(yy*W+xx);};
- if(a.tool==='line'||erase){const n=Math.max(Math.abs(x2-x),Math.abs(y2-y));for(let i=0;i<=n;i++)add(Math.round(x+(x2-x)*i/(n||1)),Math.round(y+(y2-y)*i/(n||1)));}else if(a.tool==='rect'){for(let yy=Math.min(y,y2);yy<=Math.max(y,y2);yy++)for(let xx=Math.min(x,x2);xx<=Math.max(x,x2);xx++)add(xx,yy);}else add(x,y);
- const changed=[...points].filter(i=>!this.world.locked[i]&&(thermal?this.world.cells[i]!==ID.air:erase?this.world.cells[i]!==ID.air:this.world.cells[i]===ID.air));const cost=thermal&&changed.length?1:changed.length;if(!cost||this.edits+cost>this.budget)return false;
- for(const i of changed){if(thermal){const key=this.world.cells[i]===ID.ice?"ice":this.world.cells[i]===ID.water?"water":this.world.cells[i]===ID.lava?"lava":null;if(key&&((a.tool==="cool")===(key==="lava")))this.thermal[key].add(i);this.world.heat(i%W,Math.floor(i/W),a.tool==='heat'?(this.world.cells[i]===ID.ice?40:160):-400,0);}else this.world.set(i%W,Math.floor(i/W),erase?ID.air:a.material);}
- this.edits+=cost;return true;}
- step(n=1,effect,verticalMotion){for(let i=0;i<Math.min(2000,Math.max(0,n|0))&&this.status==='playing';i++){this.world.step(effect,verticalMotion);const boiler=this.index===10?this.level.zones[1]:this.index===11?this.level.zones[2]:null;if(boiler&&this.world.count(ID.water,boiler)>=12)this.flowSeen=true;if(this.edits>0&&this.level.check(this)){this.status='won';this.progress='Experiment complete';}else if(this.world.tick>=this.level.maxTicks){this.status='failed';this.progress='Time limit reached — retry and adjust your experiment.';}else this.progress=this.measure();}return this.status;}
+const wall=(w,x,y,r,b)=>w.line(x,y,r,b,metal,0,{locked:true});
+function fill(w,x,y,r,b,id,temp){
+ for(let yy=y;yy<=b;yy++)for(let xx=x;xx<=r;xx++)if(w.get(xx,yy)===air)w.set(xx,yy,id,temp);
 }
-function templates(key='empty'){const w=base();if(key==='basin'){box(w,15,30,80,59);fill(w,18,46,77,58,ID.water);}if(key==='volcano'){box(w,25,38,70,60);fill(w,29,46,66,59,ID.lava);}if(key==='frozen'){w.line(5,58,90,58,ID.stone);fill(w,20,43,75,57,ID.ice);}if(key==='combustion'){w.line(10,58,85,58,ID.stone);fill(w,25,47,55,57,ID.wood);fill(w,21,51,24,56,ID.fire);}w.locked.fill(0);return w;}
+function cup(w,x,y,r,b){
+ wall(w,x,y,x,b);wall(w,r,y,r,b);wall(w,x,b,r,b);
+}
+function shaft(w,x,y,r,b){
+ cup(w,x,y,r,b);wall(w,x,y,r,y);
+}
+function base(){
+ const w=new World(W,H,23);
+ wall(w,0,0,W-1,0);wall(w,0,H-1,W-1,H-1);
+ wall(w,0,0,0,H-1);wall(w,W-1,0,W-1,H-1);
+ return w;
+}
+const collect=(s,i,need,origin)=>s.count(s.level.zones[i].material,i,origin)/need;
+const LEVELS=[
+ {
+  name:'Sand Mountain',materials:[sand],
+  objective:'Draw a pile of sand above the marked tray and let it settle inside.',
+  hint:'Use a medium Sand brush above the tray. Gravity does the rest.',
+  zones:[collector(29,43,66,60,sand,'Sand tray')],
+  setup(w){cup(w,29,43,66,60);},
+  score:s=>collect(s,0,26),
+  solution:[draw(sand,48,35),wait(75)]
+ },
+ {
+  name:'Fill the Pool',materials:[water],
+  objective:'Pour water into the marked pool.',
+  hint:'Draw a patch of Water just above the open pool. A bigger brush fills it faster.',
+  zones:[collector(25,40,70,60,water,'Pool')],
+  setup(w){cup(w,25,40,70,60);},
+  score:s=>collect(s,0,35),
+  solution:[draw(water,48,32,5),wait(90)]
+ },
+ {
+  name:'Build a Dam',materials:[stone],
+  objective:'Close the open side with stone so the water stays in the marked reservoir.',
+  hint:'Draw a vertical Stone line across the orange opening. Touch the floor with the bottom of your line.',
+  zones:[zone(25,37,39,20,water,'Reservoir'),zone(60,37,6,21,stone,'Dam')],
+  setup(w){wall(w,24,36,24,57);wall(w,24,57,66,57);fill(w,35,27,48,32,water);},
+  score(s){
+   return s.holdFor(collect(s,0,65)>=1&&collect(s,1,15)>=1,35);
+  },
+  solution:[line(stone,62,35,62,57,1),wait(100)]
+ },
+ {
+  name:'Melt the Ice',materials:[fire],
+  objective:'Melt the ice with fire and collect the meltwater in the bowl below.',
+  hint:'Paint Fire directly underneath the ice. Flames rise and heat the block.',
+  zones:[collector(30,46,65,60,water,'Meltwater')],
+  setup(w){cup(w,30,46,65,60);fill(w,42,29,53,32,ice);},
+  score:s=>collect(s,0,15,ice),
+  solution:[line(fire,40,33,55,33,1),wait(100)]
+ },
+ {
+  name:'Firefighter',materials:[water],
+  objective:'Put out the flames with water while at least half of the wooden structure survives.',
+  hint:'Draw Water right above the flames while paused, then press Play. Keep pouring if you see fire spread.',
+  zones:[zone(30,37,36,21,wood,'Save the wood')],
+  setup(w){wall(w,25,58,72,58);fill(w,36,50,59,57,wood);fill(w,42,49,53,49,fire);},
+  score(s){
+   const extinguished=s.world.stats.extinguished;
+   const steady=s.holdFor(extinguished>=6&&s.world.count(fire)===0,12);
+   return Math.min(collect(s,0,96),.85*Math.min(1,extinguished/6)+.15*steady);
+  },
+  solution:[line(water,39,46,56,46,2),wait(95)]
+ },
+ {
+  name:'Lava Cooler',materials:[water],
+  objective:'Pour water onto the lava to produce steam and turn the flow into stone.',
+  hint:'Place Water just above the lava so the two liquids touch.',
+  zones:[collector(32,40,63,59,stone,'Cooled lava')],
+  setup(w){cup(w,32,40,63,59);fill(w,42,52,53,56,lava);},
+  score(s){
+   const cooled=Math.min(collect(s,0,10,lava),s.world.stats.boiled/10);
+   return Math.min(cooled,.85+.15*s.holdFor(cooled>=1,14));
+  },
+  solution:[line(water,39,48,56,48,2),wait(80)]
+ },
+ {
+  name:'River Builder',materials:[stone],
+  objective:'Build a stone channel across the gap in the riverbed. Guide the falling water to the pool.',
+  hint:'Use a diagonal Stone line from the left of the spring to the near rim of the pool. The lowest end should reach inside the pool.',
+  zones:[collector(57,43,88,60,water,'River pool'),zone(21,27,47,20,stone,'Channel route')],
+  setup(w){cup(w,57,43,88,60);fill(w,29,12,36,17,water);},
+  score:s=>Math.min(collect(s,0,19),collect(s,1,25)),
+  solution:[line(stone,22,28,66,41,1),wait(130)]
+ },
+ {
+  name:'Protect the Forest',materials:[stone],
+  objective:'Build a stone firebreak between the flames and the grove. Keep most of the grove alive until the flames die down.',
+  hint:'Draw a vertical Stone line through the marked gap, from the canopy down to the ground.',
+  zones:[zone(48,40,30,18,wood,'Protected grove'),zone(43,40,5,17,stone,'Firebreak')],
+  setup(w){
+   wall(w,21,57,79,57);wall(w,21,39,79,39);
+   fill(w,25,40,40,55,wood);
+   fill(w,41,40,41,55,fire);
+   fill(w,47,40,72,55,wood,215);
+  },
+  score(s){
+   const foughtFire=s.world.stats.ignited>=3;
+   const quiet=s.holdFor(foughtFire&&s.world.count(fire)===0,18);
+   const fireProgress=.4+.45*Math.min(1,s.world.stats.ignited/48)+.15*quiet;
+   return Math.min(collect(s,0,350),collect(s,1,15),fireProgress);
+  },
+  solution:[line(stone,45,40,45,57,1),wait(205)]
+ },
+ {
+  name:'Sand and Water',materials:[sand,water],
+  objective:'Send sand into the left tray and water into the right tray.',
+  hint:'Draw Sand above the gold tray, then switch to Water and draw above the blue tray.',
+  zones:[collector(13,43,43,60,sand,'Sand'),collector(52,43,82,60,water,'Water')],
+  setup(w){cup(w,13,43,43,60);cup(w,52,43,82,60);},
+  score:s=>Math.min(collect(s,0,25),collect(s,1,25)),
+  solution:[draw(sand,28,34),draw(water,67,34),wait(90)]
+ },
+ {
+  name:'Steam Journey',materials:[],extraTools:['heat'],
+  objective:'Heat the water at the base of the shaft. Collect the rising steam in the chamber above.',
+  hint:'Open More tools and use Heat on the water with a large brush. The shaft guides the steam up.',
+  zones:[zone(37,10,22,17,steam,'Steam chamber')],
+  setup(w){shaft(w,36,9,59,59);fill(w,42,55,53,58,water);},
+  score:s=>collect(s,0,15,water),
+  solution:[thermal('heat',48,56,8),wait(90)]
+ },
+ {
+  name:'Frozen Reservoir',materials:[fire],
+  objective:'Melt the ice reservoir. Let water travel down the spillway into the lower tank.',
+  hint:'Draw Fire just under the ice. Keep the spillway clear for the meltwater.',
+  zones:[collector(52,46,84,61,water,'Lower tank')],
+  setup(w){
+   cup(w,52,46,84,61);
+   wall(w,22,31,59,44);
+   wall(w,22,32,59,45);
+   wall(w,22,23,22,32);
+   fill(w,28,26,41,30,ice);
+  },
+  score:s=>collect(s,0,8,ice),
+  solution:[line(fire,26,27,42,30,2),wait(170)]
+ },
+ {
+  name:'Master of Matter',materials:[stone,fire],
+  objective:'Build the mixing basin wall, then melt the ice above it. Use meltwater to turn the lava into stone.',
+  hint:'Close the marked gap on the right with Stone. Draw Fire just under the ice so meltwater drips onto the lava.',
+  zones:[zone(27,42,40,18,stone,'Mixing basin'),zone(63,42,5,18,stone,'Basin wall')],
+  setup(w){
+   wall(w,26,41,26,60);wall(w,26,60,68,60);
+   fill(w,37,53,46,57,lava);
+   fill(w,36,26,49,30,ice);
+  },
+  score:s=>Math.min(collect(s,0,9,lava),collect(s,1,15),s.world.stats.boiled/9),
+  solution:[line(stone,65,42,65,60,1),line(fire,35,31,51,31,1),wait(130)]
+ }
+];
+
+for(const [i,level] of LEVELS.entries()){
+ level.tier=['Beginner','Intermediate','Advanced'][Math.floor(i/4)];
+ level.tools=[...(level.materials.length?['brush','line','rect']:[]),'erase',...(level.extraTools??[])];
+}
+
+class Session {
+ constructor(index=0){
+  this.index=Math.max(0,Math.min(LEVELS.length-1,index|0));
+  this.level=LEVELS[this.index];
+  this.retry();
+ }
+ retry(){
+  this.world=base();
+  this.level.setup(this.world);
+  this.world.supplied.set(this.world.cells);
+  this.status='playing';
+  this.percent=0;
+  this.progress='0% complete';
+  this.hold=0;
+  this.edits=0;
+ }
+ count(id,index,origin){return this.world.count(id,this.level.zones[index],origin);}
+ holdFor(condition,ticks){
+  this.hold=condition?this.hold+1:0;
+  return this.hold/ticks;
+ }
+ apply({tool,x,y,x2=x,y2=y,material,radius=0}={}){
+  if(this.status!=='playing'||!this.level.tools.includes(tool)||!this.world.inside(x,y)||!this.world.inside(x2,y2))return false;
+  const w=this.world;
+  let placed;
+  if(tool==='erase'){
+   // Supplied materials are part of the puzzle. Erase only player-placed cells.
+   placed=w.line(x,y,x2,y2,air,radius,{preserveSupplied:true});
+  }else if(tool==='heat'){
+   placed=w.heat(x,y,160,radius);
+  }else {
+   if(!this.level.materials.includes(material))return false;
+   if(tool==='rect')placed=w.rect(x,y,x2,y2,material);
+   else if(tool==='line')placed=w.line(x,y,x2,y2,material,radius);
+   else placed=w.paint(x,y,material,radius);
+  }
+  this.edits+=placed;
+  return placed>0;
+ }
+ step(n=1,effect,verticalMotion){
+  for(let i=0;i<Math.min(2000,Math.max(0,n|0))&&this.status==='playing';i++){
+   this.world.step(effect,verticalMotion);
+   const score=this.level.score(this);
+   this.percent=Math.max(0,Math.min(100,Math.floor(score*100)));
+   this.progress=this.percent+'% complete';
+   if(this.edits&&score>=1)this.status='won';
+  }
+  return this.status;
+ }
+}
+
+function templates(key='empty'){
+ const w=new World(W,H,23);
+ if(key==='basin'){
+  cup(w,15,32,80,59);
+  wall(w,28,47,45,47);wall(w,59,40,68,47);
+  fill(w,20,52,42,58,water);
+ }else if(key==='volcano'){
+  wall(w,18,60,41,23);wall(w,55,23,78,60);
+  wall(w,40,43,56,43);
+  fill(w,42,33,53,42,lava);
+ }else if(key==='frozen'){
+  wall(w,5,58,90,58);
+  fill(w,20,52,75,57,ice);fill(w,29,48,66,51,water);
+ }else if(key==='combustion'){
+  wall(w,10,58,85,58);
+  for(const x of [20,36,52,68]){
+   fill(w,x,42,x+3,57,wood);fill(w,x-4,38,x+7,45,wood);
+  }
+  fill(w,18,54,19,57,fire);
+ }else if(key==='mountain'){
+  for(let y=25;y<62;y++){
+   const half=y-25;
+   fill(w,48-half,y,48+half,y,sand);
+  }
+ }
+ w.locked.fill(0);
+ return w;
+}
 return {LEVELS,Session,templates};
 });

@@ -2,16 +2,15 @@
   'use strict';
   const {ID} = ParticleLabMaterials;
   const palettes = [
-    [13, 20, 22], [222, 177, 104], [22, 129, 182], [109, 114, 111],
+    [13, 20, 22], [222, 177, 104], [24, 122, 196], [109, 114, 111],
     [158, 176, 182], [142, 84, 54], [127, 79, 30], [229, 84, 41],
-    [122, 193, 214], [193, 225, 229], [245, 132, 50], [139, 139, 143],
+    [146, 209, 226], [193, 225, 229], [245, 132, 50], [139, 139, 143],
   ];
   const effectColors = {
     melted:'#9ce2f1', boiled:'#c9eded', condensed:'#50c6e8',
     cooled:'#cc7850', ignited:'#ffd082', extinguished:'#bbd6d9',
   };
-  const zoneColors = ['#adf5bf','#f5ce89','#d0bafa'];
-  const zoneFills = ['#adf5bf19','#f5ce8919','#d0bafa19'];
+  const zoneColors = {[ID.sand]:'#f5ce89',[ID.water]:'#73c8ff',[ID.stone]:'#ffb58b',[ID.wood]:'#aee6a9',[ID.steam]:'#d6c9ff'};
   const wave = Float32Array.from({length:128}, (_, i) => Math.sin(i * Math.PI / 64));
   const littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
   const channel = value => Math.min(255, Math.max(0, Math.round(value)));
@@ -49,6 +48,7 @@
       const scale = Math.min(devicePixelRatio || 1, limit, Math.sqrt(1650000 / (width * height)));
       const w = Math.max(1, Math.round(width * scale));
       const h = Math.max(1, Math.round(height * scale));
+      this.canvasScale=w/Math.max(1,width);
       if (w !== this.canvas.width || h !== this.canvas.height) {
         this.canvas.width = w;
         this.canvas.height = h;
@@ -253,21 +253,30 @@
       this.drawEffects(c, sx, sy, time);
       c.save();
       c.lineWidth = Math.max(1,w/850);
-      zones.forEach((z,i) => {
+      let lastLabel;
+      zones.forEach(z => {
         const x=z.x*sx, y=z.y*sy;
-        c.strokeStyle = zoneColors[i % zoneColors.length];
-        c.fillStyle = zoneFills[i % zoneFills.length];
+        const color=zoneColors[z.material]??'#adf5bf';
+        c.strokeStyle = color;
+        c.fillStyle = color+'18';
         c.fillRect(x,y,z.w*sx,z.h*sy);
         c.setLineDash([4,3]);
+        c.shadowColor=color;
+        c.shadowBlur=this.low?0:5;
         c.strokeRect(x,y,z.w*sx,z.h*sy);
+        c.shadowBlur=0;
         c.setLineDash([]);
-        const font = Math.max(9,w/105), label = z.label || 'Goal';
+        const font = Math.max(10*this.canvasScale,w/100), label = '◇ '+(z.label || 'Goal');
         c.font = '600 '+font+'px system-ui';
         const width = c.measureText(label).width+8, labelX = Math.max(0,Math.min(x,w-width));
+        const height=font+5;
+        const overlap=lastLabel&&labelX<lastLabel.right&&labelX+width>lastLabel.left&&y<lastLabel.bottom;
+        const labelY=Math.min(h-height,overlap?lastLabel.bottom:y);
         c.fillStyle = '#0e181a';
-        c.fillRect(labelX,y,width,font+5);
-        c.fillStyle = zoneColors[i % zoneColors.length];
-        c.fillText(label,labelX+4,y+font);
+        c.fillRect(labelX,labelY,width,height);
+        c.fillStyle = color;
+        c.fillText(label,labelX+4,labelY+font);
+        lastLabel={left:labelX,right:labelX+width,bottom:labelY+height};
       });
       if (this.cursor) this.drawCursor(c, sx, sy);
       if (this.preview) this.drawPreview(c, sx, sy);

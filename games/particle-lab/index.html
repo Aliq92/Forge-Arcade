@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101719">
   <meta name="description" content="Shape a living world of matter. Build structures, control flowing liquids, experiment with heat, and discover satisfying material reactions through creative sandbox experiments and physics-based challenges.">
   <title>ELEMENTERRA — Where Matter Comes Alive</title>
-  <link rel="stylesheet" href="lab.css?v=28">
+  <link rel="stylesheet" href="lab.css?v=30">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111719'/%3E%3Cpath d='m6 9 10-4 10 4-10 4Z' fill='%23e5b56e'/%3E%3Cpath d='m6 15 10 4 10-4m-20 6 10 4 10-4' fill='none' stroke='%238cd6b5' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -21,9 +21,9 @@
   </header>
 
   <nav class="modes" aria-label="Game modes">
-    <button id="sandboxMode" aria-pressed="true">Creative Sandbox</button>
-    <button id="challengeMode" aria-pressed="false">Challenge Mode</button>
-    <button id="help">How to Play</button>
+    <button id="sandboxMode" aria-pressed="true">Sandbox</button>
+    <button id="challengeMode" aria-pressed="false">Challenges</button>
+    <button id="help">Tutorial</button>
   </nav>
 
   <section id="challengePanel" hidden aria-label="Challenge objective">
@@ -33,26 +33,29 @@
     </div>
     <p id="objective"></p>
     <div class="objectiveFooter">
-      <span id="objectiveProgress" role="status"></span><span id="budget"></span>
-      <button id="hintToggle" aria-expanded="false">Show field notes</button>
+      <span id="objectiveProgress"></span>
+      <button id="hintToggle" aria-expanded="false">Show hint</button>
     </div>
-    <progress id="challengeTime" aria-label="Experiment time used"></progress>
+    <progress id="challengeProgress" max="100" value="0" aria-label="Challenge completion"></progress>
     <div id="hint" hidden></div>
   </section>
 
   <aside id="tutorial" hidden aria-label="ELEMENTERRA tutorial">
     <b id="tourTitle"></b><p id="tourText"></p>
-    <button id="tourNext">Skip step</button><button id="tourClose" aria-label="Close tour">×</button>
+    <button id="tourNext">Skip step</button><button id="tourClose" aria-label="Skip tutorial">×</button>
   </aside>
   <noscript>Enable JavaScript to play ELEMENTERRA.</noscript>
   <section class="workbench" aria-label="Material workbench">
     <aside class="palettePanel">
-      <button id="paletteToggle" aria-expanded="true" aria-controls="paletteBody">
-        <span>Materials</span><strong id="activeMaterial">Sand</strong>
-      </button>
-      <div id="paletteBody">
-        <nav id="materials" aria-label="Material palette"></nav>
-        <p id="materialHelp"></p>
+      <nav id="materials" aria-label="Primary materials"></nav>
+      <details id="advancedMaterials">
+        <summary>Advanced materials</summary>
+        <nav id="extraMaterials" aria-label="Advanced materials"></nav>
+      </details>
+      <div class="materialInfo">
+        <strong id="activeMaterial">Sand</strong>
+        <span id="materialHelp"></span>
+        <div id="materialReactions" aria-label="Compatible interactions"></div>
       </div>
       <label class="brushSetting" for="brush">Brush size
         <output id="brushValue" for="brush">3 cells</output>
@@ -62,46 +65,51 @@
 
     <div class="workspace">
       <nav id="tools" aria-label="Editing tools">
-        <button data-tool="brush" title="Paint material (B)">Brush</button>
+        <button data-tool="brush" title="Paint material (B)">Draw</button>
         <button data-tool="line" title="Draw a line (L)">Line</button>
         <button data-tool="rect" title="Draw a filled rectangle (R)">Rectangle</button>
-        <button data-tool="fill" title="Fill connected air (F)">Fill</button>
         <button data-tool="erase" title="Erase (E)">Erase</button>
-        <button data-tool="heat" title="Warm cells (H)">Heat +</button>
-        <button data-tool="cool" title="Cool cells (C)">Cool −</button>
-        <button data-tool="inspect" title="Inspect temperature (I)">Inspect</button>
       </nav>
-
       <div class="canvasWrap">
         <canvas id="sim" width="960" height="640" aria-label="Material experiment. Choose material and tool, then drag. Keyboard: arrows move the cursor, Enter applies the selected tool." tabindex="0">Loading ELEMENTERRA…</canvas>
-        <div id="stageTag">SANDBOX / 96 × 64</div>
+
         <div id="completion" hidden role="dialog" aria-labelledby="completionTitle">
           <div>
-            <p class="eyebrow" id="resultLabel">Experiment complete</p><h2 id="completionTitle"></h2>
+            <p class="eyebrow" id="resultLabel">Challenge complete</p><h2 id="completionTitle"></h2>
             <p id="completionDetail"></p>
-            <div class="row"><button id="nextLevel">Next experiment →</button><button id="replay">Replay</button><button id="allLevels">All experiments</button></div>
+            <div class="row"><button id="nextLevel">Next challenge →</button><button id="replay">Replay</button><button id="allLevels">All challenges</button></div>
           </div>
         </div>
       </div>
 
-      <div class="readings"><span id="cursorReadout">Point at a cell to inspect it.</span><span id="stats"></span></div>
+      <div class="readings" hidden><span id="cursorReadout">Point at a cell to inspect it.</span></div>
       <div class="simulationBar" aria-label="Simulation controls">
         <button id="pause" aria-pressed="false" title="Pause or resume (Space)">Ⅱ Pause</button>
-        <button id="step" title="Advance one simulation tick (.)">Step</button>
         <label>Speed <select id="speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
         <span class="spacer"></span>
-        <button id="undo" title="Undo last edit (Ctrl+Z)">Undo</button>
         <button id="reset" title="Restore the starting scene">Reset</button>
         <button id="clear">Clear</button>
       </div>
+      <details id="advancedTools">
+        <summary>More tools</summary>
+        <div class="row">
+          <button data-tool="fill" title="Fill connected air (F)">Fill</button>
+          <button data-tool="heat" title="Warm cells (H)">Heat</button>
+          <button data-tool="cool" title="Cool cells (C)">Cool</button>
+          <button data-tool="inspect" title="Inspect temperature (I)">Inspect</button>
+          <button id="step" title="Advance one simulation tick (.)">Step</button>
+          <button id="undo" title="Undo last edit (Ctrl+Z)">Undo</button>
+        </div>
+      </details>
+
     </div>
   </section>
 
   <section class="settingsBar" aria-label="Sandbox scenes and saves">
     <label id="templateWrap">Starting scene <select id="template">
-      <option value="empty">Empty chamber</option><option value="basin">Water basin</option>
-      <option value="volcano">Volcanic chamber</option><option value="frozen">Frozen landscape</option>
-      <option value="combustion">Combustion experiment</option>
+      <option value="empty">Empty Canvas</option><option value="basin">Water Playground</option>
+      <option value="volcano">Volcano</option><option value="frozen">Frozen Lake</option>
+      <option value="combustion">Burning Forest</option><option value="mountain">Sand Mountain</option>
     </select></label>
     <div class="row" id="saveControls">
       <button id="save">Save</button><button id="load">Load</button><button id="export">Export</button><button id="import">Import</button>
@@ -111,10 +119,10 @@
   <footer>
     <span id="status" role="status" aria-live="polite">Choose a material and drag in the chamber to begin.</span>
     <details class="guide">
-      <summary>Field guide &amp; keyboard controls</summary>
+      <summary>Reaction guide &amp; keyboard controls</summary>
       <div>
-        <p>Warm ice melts at 0°C. Water boils at 100°C and steam condenses at 75°C. Lava sets into stone at 650°C. Wood and oil burn. Water extinguishes fire, and metal spreads heat quickly.</p>
-        <p>Brush, line and rectangle add to empty spaces. Fill replaces connected air. Heat and cool change temperature. Challenge fixtures are marked at the edges and cannot be edited.</p>
+        <ul id="reactionList"></ul>
+        <p>Draw, Line and Rectangle add material in empty space. Fill fills connected air. Heat and Cool change temperature. Challenge fixtures and supplied materials are protected from erasing.</p>
         <p><kbd>Space</kbd> pause · <kbd>.</kbd> step · <kbd>B L R F E H C I</kbd> tools · <kbd>Ctrl Z</kbd> undo · <kbd>Esc</kbd> cancel. On the canvas, arrow keys move the cursor and Enter applies the tool.</p>
       </div>
     </details>
@@ -129,9 +137,9 @@
     <p>Material Physics · Puzzle · Creative Sandbox</p>
     <div class="menuActions">
       <button id="menuContinue">Continue saved sandbox</button>
-      <button id="menuSandbox">Creative Sandbox</button>
-      <button id="menuChallenges">Challenge Mode</button>
-      <button id="menuHelp">How to Play</button>
+      <button id="menuSandbox">Sandbox</button>
+      <button id="menuChallenges">Challenges</button>
+      <button id="menuHelp">Tutorial</button>
     </div>
     <p id="menuStatus" role="status" hidden></p>
     <div class="menuSettings">
@@ -149,14 +157,15 @@
       <div><p class="eyebrow" id="levelSummary"></p><h2 id="levelsTitle">Choose a challenge</h2></div>
       <button id="closeLevels" aria-label="Close challenges">×</button>
     </div>
-    <p>Complete each experiment to unlock the next.</p>
+    <p>Choose any challenge. Your completions are saved here.</p>
+    <details id="legacyProgress" hidden><summary>Previous challenge achievements</summary><ul id="legacyList"></ul></details>
     <div id="levelGrid"></div>
   </dialog>
 </main>
-<script src="materials.js?v=28"></script>
-<script src="challenges.js?v=28"></script>
-<script src="experiment.js?v=28"></script>
-<script src="renderer.js?v=28"></script>
-<script src="lab.js?v=28"></script>
+<script src="materials.js?v=30"></script>
+<script src="challenges.js?v=30"></script>
+<script src="experiment.js?v=30"></script>
+<script src="renderer.js?v=30"></script>
+<script src="lab.js?v=30"></script>
 </body>
 </html>
