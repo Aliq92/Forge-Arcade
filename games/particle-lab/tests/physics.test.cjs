@@ -58,3 +58,24 @@ test('actual fire and lava ignite ambient wood and oil by sustained contact',()=
   for(let tick=0;tick<100;tick++)w.step();assert.ok(w.stats.ignited>0,`${MATERIALS[source].name} ignites ambient ${MATERIALS[fuel].name}`);
  }
 });
+
+test('direct material contact cools lava and boils the contacting water promptly',()=>{
+  const world=new World(16,16);
+  world.set(7,15,ID.lava);
+  world.set(8,15,ID.water);
+  world.step();
+  assert.equal(world.stats.cooled,1);
+  assert.equal(world.stats.boiled,1);
+  assert.equal(world.get(7,15),ID.stone);
+});
+
+test('water cannot cut through a sealed diagonal corner',()=>{
+ const world=new World(12,12);
+ world.set(5,6,ID.stone);
+ world.set(6,5,ID.stone);
+ world.set(4,6,ID.stone);
+ world.set(5,5,ID.water);
+ world.step();
+ assert.notEqual(world.get(6,6),ID.water);
+ assert.equal(world.count(ID.water),1);
+});
