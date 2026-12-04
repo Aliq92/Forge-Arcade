@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#13232b">
+  <meta name="description" content="Build a settlement, connect its heating network, and survive the frozen wilderness.">
+  <title>FROSTLINE · Forge Arcade</title>
+  <link rel="icon" href="../../assets/thumbnails/frostline.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="mast">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1.5 37 11v18L20 38.5 3 29V11Z" fill="none"/><path d="M21 8c1 6-5 8-5 13-2-1-3-3-3-5-7 9-3 16 7 16 8 0 12-8 7-14-1 3-2 4-3 4 1-7 0-10-3-14Z"/><path d="M20 23c2 2 4 5 0 8-3-1-4-4 0-8Z" fill="#192c33" stroke="none"/></svg>
+        <div><h1>FROSTLINE</h1><small>KEEP THE WARMTH ALIVE</small></div>
+      </div>
+      <div class="heading-timeline"><b id="day">Day 1</b><span id="clock">16:15</span><span aria-hidden="true">·</span><b id="temperature"></b><span id="weather"></span></div>
+      <nav aria-label="Game navigation">
+        <button type="button" data-action="dialog" data-value="settlements" class="settlements"><span aria-hidden="true">▤</span> Settlements</button>
+        <button type="button" data-action="dialog" data-value="settings" aria-label="Settings" title="Settings">⚙</button>
+        <a href="../../index.html" title="Return to Forge Arcade" aria-label="Return to Forge Arcade"><span aria-hidden="true">←</span><span class="arcade-label"> Forge Arcade</span></a>
+      </nav>
+    </header>
+    <section id="resources" class="resources" aria-label="Settlement resources"></section>
+    <main id="stage">
+      <section id="playfield" aria-label="Settlement map">
+        <canvas id="map" tabindex="0" aria-label="Settlement grid. Drag or use W A S D to pan. Use plus and minus to zoom. Arrow keys move the focus tile and Enter selects it."></canvas>
+        <div id="map-head">
+          <button class="map-label" data-action="panel" data-value="operations" aria-label="Show scenario or settlement objectives"><span class="signal"></span><span id="map-mode">Campaign</span></button>
+          <button type="button" id="forecast-button" data-action="dialog" data-value="forecast"><span aria-hidden="true">❄</span> Forecast</button>
+        </div>
+        <div id="warnings" role="status" aria-live="polite"></div>
+        <div class="camera">
+          <button type="button" data-action="zoom" data-value="1.22" aria-label="Zoom in">+</button>
+          <button type="button" data-action="zoom" data-value="0.82" aria-label="Zoom out">−</button>
+          <button type="button" data-action="center" aria-label="Center map">◎</button>
+        </div>
+        <div id="map-note"></div>
+        <div id="placement" hidden></div>
+      </section>
+      <aside id="panel" aria-label="Settlement details">
+        <div class="panel-header"><strong id="panel-label">Operations</strong><button data-action="close-panel" aria-label="Close details">×</button></div>
+        <div id="panel-content"></div>
+      </aside>
+    </main>
+    <footer class="controls">
+      <nav class="tools" aria-label="Settlement tools">
+        <button data-action="panel" data-value="build"><span aria-hidden="true">⚒︎</span> Build</button>
+        <button data-action="thermal" aria-pressed="false"><span aria-hidden="true">♨︎</span> Thermal</button>
+        <button data-action="panel" data-value="people"><span aria-hidden="true">♟︎</span> People</button>
+        <button data-action="panel" data-value="explore"><span aria-hidden="true">⚑</span> Explore</button>
+        <button data-action="panel" data-value="research"><span aria-hidden="true">⌬</span> Research</button>
+        <button data-action="panel" data-value="operations" aria-label="Operations and objectives"><span aria-hidden="true">☷</span><span class="ops-label"> Map Log</span></button>
+      </nav>
+      <div class="speeds" aria-label="Simulation speed">
+        <button data-action="speed" data-value="0" aria-label="Pause" title="Pause">❚❚</button>
+        <button data-action="speed" data-value="1" aria-label="1× speed">1×</button>
+        <button data-action="speed" data-value="2" aria-label="2× speed">2×</button>
+        <button data-action="speed" data-value="4" aria-label="4× speed">4×</button>
+      </div>
+    </footer>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <header><h2 id="dialog-title"></h2><button data-action="close-dialog" aria-label="Close dialog">×</button></header>
+    <section id="dialog-content"></section>
+  </dialog>
+  <p id="toast" role="status" aria-live="polite" hidden></p>
+  <script type="module" src="./main.mjs"></script>
+</body>
+</html>

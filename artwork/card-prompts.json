@@ -209,5 +209,12 @@
     "prompt": "An alien planet seen from orbit, with ochre highlands, blue-green basins and bright atmospheric haze against a sparse star field. An orbital research station crosses its sunlit edge.",
     "source": "assets/thumbnails/terraform.svg",
     "method": "Original procedurally illustrated terrain and illumination, sampled as pixel artwork and scaled to a lossless 960 by 540 WebP."
+    },
+  {
+    "id": "frostline",
+    "title": "FROSTLINE",
+    "prompt": "A frozen isometric valley at dusk, with an amber campfire, timber cabins, frosted pines and a winding frozen river below snowy mountain peaks.",
+    "source": "assets/thumbnails/frostline.svg",
+    "method": "Original locally illustrated SVG sampled at 480 by 270 and scaled to a lossless 960 by 540 WebP."
   }
 ]
