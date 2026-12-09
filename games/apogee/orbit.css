@@ -1,4 +1,5 @@
 #orbitBtn { color: var(--cyan); min-height: 48px; margin: 0 0 12px; }
+#orbitBtn:disabled { opacity: .55; cursor: wait; }
 body.orbit-active > #gameCanvas, body.orbit-active > #ui { visibility: hidden; }
 #orbitMode {
   position: fixed;
