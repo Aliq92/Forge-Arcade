@@ -14,7 +14,8 @@ test('Forge Arcade ships Apogee as a static playable build', async () => {
   assert.match(game, /<canvas id="gameCanvas"><\/canvas>/);
   // Apogee's current static build splits runtime and persistence into linked scripts.
   const scripts = [...game.matchAll(/<script src="([^"?]+)(?:\?[^" ]*)?"/g)].map(match => match[1]);
-  assert.equal(scripts.length, 11);
+  assert.ok(scripts.includes('./js/08-runtime.js'));
+  assert.match(game, /<script type="module" src="\.\/js\/orbit-ui\.mjs\?/);
   const runtime = (await Promise.all(scripts.map(script => readFile(new URL(`games/apogee/${script}`, root), 'utf8')))).join('\n');
   assert.match(runtime, /function launch\(/);
   assert.match(runtime, /requestAnimationFrame/);

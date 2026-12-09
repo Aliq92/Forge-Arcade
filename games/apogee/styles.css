@@ -5,9 +5,9 @@
   --shadow:0 18px 50px rgba(0,0,0,.46);--radius:18px
 }
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Arial Narrow","Roboto Condensed",Inter,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Arial Narrow","Roboto Condensed",Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 button{font:inherit}
-#gameCanvas{display:block;width:100%;height:100%;background:var(--bg)}
+#gameCanvas{touch-action:none;display:block;width:100%;height:100%;background:var(--bg)}
 #ui{position:absolute;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));overflow:hidden}
 .clickable{pointer-events:auto}.hidden{display:none!important}.faded{opacity:0!important}.transition{transition:opacity .22s ease,transform .22s ease}
 
@@ -60,7 +60,7 @@ button{font:inherit}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:.01ms!important;animation:none!important}}
 /* Beyond the Limit: compact flight telemetry and accessible trial cards. */
 button,select{touch-action:manipulation}button:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
-.screen{touch-action:pan-y}#trialsBtn{margin-bottom:12px;color:var(--cyan);height:auto;min-height:48px;padding:10px}
+.screen{touch-action:pan-y}.screen.faded,.screen.faded *{pointer-events:none}#trialsBtn{margin-bottom:12px;color:var(--cyan);height:auto;min-height:48px;padding:10px}
 #trialsScreen{z-index:10;align-items:flex-start;background:#05070df5}#trialsScreen .panel{width:min(94vw,640px)}
 #trialList fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #trialList legend{color:var(--cyan);font-size:11px;letter-spacing:.1em;padding:0 6px}.trial-card{color:var(--text);background:#0b1322;border:1px solid #34405a;border-radius:10px;padding:12px;text-align:left;min-height:100px;cursor:pointer}.trial-card span,.trial-card small{display:block;margin-top:8px;line-height:1.4;font-size:11px;color:#aab9ce}.trial-card small{color:var(--amber)}.trial-card.selected{border-color:var(--cyan);background:#0b2422}.trial-card:disabled{opacity:.5;cursor:default}
