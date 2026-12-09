@@ -517,3 +517,5 @@ report.addEventListener('keydown', event => {
     first.focus();
   }
 });
+
+byId('orbitBtn').disabled = false;
