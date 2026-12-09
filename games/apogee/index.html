@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#05070d" />
 <link rel="icon" href="data:," />
 <title>APOGEE // Forge Arcade</title>
-<link rel="stylesheet" href="./styles.css?v=21" />
+<link rel="stylesheet" href="./styles.css?v=31" />
+<link rel="stylesheet" href="./orbit.css?v=31" />
 <style>#menu{align-items:flex-start}</style>
 </head>
 <body>
@@ -40,6 +41,7 @@
       </div>
       <div class="menu-body">
         <button id="trialsBtn" class="secondary-btn clickable">BEYOND THE LIMIT • 12 FLIGHT TRIALS</button>
+        <button id="orbitBtn" class="secondary-btn clickable">ORBITAL NAVIGATION</button>
         <div class="stat-row">
           <div class="mini"><div class="k">RANK</div><div id="rankText" class="v cyan">CADET</div></div>
           <div class="mini"><div class="k">BEST</div><div id="menuBest" class="v">0 KM</div></div>
@@ -119,6 +121,77 @@
   <div id="flash"></div>
   <div id="test-status">IDLE</div>
 </div>
+<main id="orbitMode" class="hidden" aria-label="Orbital navigation">
+  <section id="orbitBoard" aria-labelledby="orbitBoardTitle">
+    <div class="orbit-board-inner">
+      <button id="orbitGarage" class="orbit-button">← Garage</button>
+      <p class="orbit-kicker">APOGEE / FLIGHT PROGRAM</p>
+      <h1 id="orbitBoardTitle">Orbital Navigation</h1>
+      <p id="orbitCount"></p>
+      <div class="orbit-board-actions">
+        <button id="orbitSandbox" class="orbit-button accent">Open sandbox</button>
+      </div>
+      <div id="orbitList"></div>
+      <small id="orbitStorage">Mission patches and best flights are saved on this device.</small>
+    </div>
+  </section>
+  <section id="orbitFlight" class="hidden" aria-labelledby="orbitName">
+    <header class="orbit-header">
+      <button id="orbitBack" class="orbit-button">← <span>Navigation</span></button>
+      <div>
+        <p id="orbitDifficulty" class="orbit-kicker"></p>
+        <h1 id="orbitName" tabindex="-1"></h1>
+      </div>
+    </header>
+    <div class="orbit-map">
+      <canvas id="orbitCanvas" aria-label="Orbital plot showing the ship, route, and celestial bodies"></canvas>
+      <div id="orbitTelemetry"></div>
+      <div id="orbitWarning" class="hidden"></div>
+    </div>
+    <aside class="orbit-console" aria-label="Flight controls">
+      <div id="orbitLive" aria-label="Live objective">
+        <b id="orbitObjective"></b>
+        <span id="orbitProgress"></span>
+      </div>
+      <div class="orbit-console-scroll">
+        <div id="orbitControls"></div>
+        <div id="orbitOptions">
+          <label><input type="checkbox" id="orbitGuides" checked> Plot guides</label>
+          <label class="orbit-sandbox-option"><input type="checkbox" id="orbitMoon"> Relay Moon</label>
+          <label class="orbit-sandbox-option"><input type="checkbox" id="orbitDebris"> Moving asteroids</label>
+        </div>
+        <details id="orbitBrief">
+          <summary>Briefing and controls</summary>
+          <p id="orbitStart"></p>
+          <p id="orbitHint"></p>
+          <p>Positive launch angles point away from Forge. A positive burn adds speed; a negative burn brakes. Δv measures velocity change.</p>
+          <p>Cyan dashes forecast up to 1,800 simulated seconds of coast. Violet marks target paths and numbered gates. AP and PE mark estimated apsides relative to Forge. The fixed-position moon and future burns can change those estimates.</p>
+        </details>
+      </div>
+      <div class="orbit-actions">
+        <button id="orbitLaunch" class="orbit-button accent">Launch</button>
+        <button id="orbitPause" class="orbit-button hidden">Pause</button>
+        <button id="orbitBurn" class="orbit-button hidden">Apply burn</button>
+        <button id="orbitDeploy" class="orbit-button hidden">Deploy payload</button>
+        <button id="orbitRetry" class="orbit-button">Retry</button>
+      </div>
+    </aside>
+    <div id="orbitReport" class="hidden" role="dialog" aria-modal="true" aria-labelledby="orbitOutcome">
+      <div class="orbit-report-inner">
+        <p class="orbit-kicker" id="orbitReward"></p>
+        <h2 id="orbitOutcome" tabindex="-1"></h2>
+        <p id="orbitResult"></p>
+        <div class="orbit-actions">
+          <button id="orbitNext" class="orbit-button accent">Next Challenge</button>
+          <button id="orbitReportRetry" class="orbit-button">Retry</button>
+          <button id="orbitReportBack" class="orbit-button">Navigation</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <canvas id="orbitConfetti" class="hidden" aria-hidden="true"></canvas>
+</main>
+<script type="module" src="./js/orbit-ui.mjs?v=31"></script>
 <script src="./js/01-config.js?v=21"></script>
 <script src="./js/02-progress.js?v=21"></script>
 <script src="./js/03-ui.js?v=21"></script>
@@ -127,8 +200,8 @@
 <script src="./js/06-update.js?v=21"></script>
 <script src="./js/07-render-rocket.js?v=21"></script>
 <script src="./js/10-trials-core.js?v=21"></script>
-<script src="./js/11-trials.js?v=21"></script>
-<script src="./js/08-runtime.js?v=21"></script>
+<script src="./js/11-trials.js?v=31"></script>
+<script src="./js/08-runtime.js?v=31"></script>
 <script src="./js/09-orb-render.js?v=21"></script>
 </body>
 </html>

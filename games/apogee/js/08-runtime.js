@@ -10,14 +10,42 @@ function draw(){const sky=skyColor();ctx.fillStyle=`rgb(${sky.r},${sky.g},${sky.
   ctx.lineWidth=3;for(const s of flight.shockwaves){ctx.strokeStyle=`rgba(${s.color},${clamp(s.a,0,1)})`;ctx.beginPath();ctx.arc(rocketScreenX(),ry,s.r,0,Math.PI*2);ctx.stroke()}
   if(flight.sepFlash>0){ctx.globalAlpha=flight.sepFlash*.16;ctx.fillStyle=activeTrail().plasma;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
   ctx.textAlign='center';ctx.textBaseline='middle';for(const t of flight.texts){ctx.save();ctx.translate(rocketScreenX(),ry-70-t.y);ctx.scale(t.scale,t.scale);ctx.globalAlpha=clamp(t.life,0,1);ctx.fillStyle=t.color;ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.font='900 40px Arial Narrow, sans-serif';ctx.fillText(t.text,0,0);ctx.restore()}ctx.globalAlpha=1;ctx.restore()}
-function loop(ts){if(!lastTime)lastTime=ts;let dt=(ts-lastTime)/1000;lastTime=ts;if(!Number.isFinite(dt)||dt<0)dt=0;dt=Math.min(dt,.1);update(dt);draw();requestAnimationFrame(loop)}
+function loop(ts){if(!lastTime)lastTime=ts;let dt=(ts-lastTime)/1000;lastTime=ts;if(!Number.isFinite(dt)||dt<0)dt=0;dt=Math.min(dt,.1);if(!document.body.classList.contains('orbit-active')){update(dt);draw()}requestAnimationFrame(loop)}
 
 function launch(){if(state!==STATE.MENU||!$('trialsScreen').classList.contains('hidden'))return;selectedTrial=null;ensureAudio();initFlight()}
 $('launchBtn').onclick=e=>{e.stopPropagation();launch()};$('continueBtn').onclick=e=>{e.stopPropagation();if(state===STATE.RESULTS&&resultsReady){state=STATE.MENU;setScreen('menu');updateAllUI()}};
-addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))return;if(state===STATE.FLIGHT){e.preventDefault();if(flight.deepSpaceActive){flight.pointerSteer=true;flight.steerTarget=clamp(e.clientX-W/2,-W*.38,W*.38)}else separate()}else if(state===STATE.RESULTS&&resultsReady&&!trialResult){state=STATE.MENU;setScreen('menu');updateAllUI()}},{passive:false});
-addEventListener('pointermove',e=>{if(state===STATE.FLIGHT&&flight.deepSpaceActive&&flight.pointerSteer){e.preventDefault();flight.steerTarget=clamp(e.clientX-W/2,-W*.38,W*.38)}},{passive:false});
-addEventListener('pointerup',()=>{flight.pointerSteer=false});addEventListener('pointercancel',()=>{flight.pointerSteer=false});
-addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,select,input'))return;if(e.code==='ArrowLeft'||e.code==='KeyA'){if(state===STATE.FLIGHT&&flight.deepSpaceActive){e.preventDefault();flight.steerDir=-1}}else if(e.code==='ArrowRight'||e.code==='KeyD'){if(state===STATE.FLIGHT&&flight.deepSpaceActive){e.preventDefault();flight.steerDir=1}}else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(state===STATE.MENU)launch();else if(state===STATE.FLIGHT&&!flight.deepSpaceActive)separate();else if(state===STATE.RESULTS&&resultsReady&&!trialResult){state=STATE.MENU;setScreen('menu');updateAllUI()}}});
+let steeringPointer = null;
+canvas.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0 || state !== STATE.FLIGHT) return;
+  e.preventDefault();
+  if (!flight.deepSpaceActive) {
+    separate();
+    return;
+  }
+  steeringPointer = e.pointerId;
+  canvas.setPointerCapture(e.pointerId);
+  flight.pointerSteer = true;
+  flight.steerTarget = clamp(e.clientX - W / 2, -W * .38, W * .38);
+});
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerId === steeringPointer && state === STATE.FLIGHT && flight.deepSpaceActive && flight.pointerSteer) {
+    flight.steerTarget = clamp(e.clientX - W / 2, -W * .38, W * .38);
+  }
+});
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  canvas.addEventListener(event, e => {
+    if (e.pointerId !== steeringPointer) return;
+    flight.pointerSteer = false;
+    steeringPointer = null;
+  });
+}
+$('results').addEventListener('pointerdown', e => {
+  if (e.target.closest('button') || state !== STATE.RESULTS || !resultsReady || trialResult) return;
+  state = STATE.MENU;
+  setScreen('menu');
+  updateAllUI();
+});
+addEventListener('keydown',e=>{if(document.body.classList.contains('orbit-active')||e.target.closest?.('button,select,input'))return;if(e.code==='ArrowLeft'||e.code==='KeyA'){if(state===STATE.FLIGHT&&flight.deepSpaceActive){e.preventDefault();flight.steerDir=-1}}else if(e.code==='ArrowRight'||e.code==='KeyD'){if(state===STATE.FLIGHT&&flight.deepSpaceActive){e.preventDefault();flight.steerDir=1}}else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(state===STATE.MENU)launch();else if(state===STATE.FLIGHT&&!flight.deepSpaceActive)separate();else if(state===STATE.RESULTS&&resultsReady&&!trialResult){state=STATE.MENU;setScreen('menu');updateAllUI()}}});
 addEventListener('keyup',e=>{if((e.code==='ArrowLeft'||e.code==='KeyA')&&flight.steerDir<0)flight.steerDir=0;if((e.code==='ArrowRight'||e.code==='KeyD')&&flight.steerDir>0)flight.steerDir=0});
 
 /* Tiny headless smoke test: open with ?autotest=1 */
