@@ -216,5 +216,12 @@
     "prompt": "A frozen isometric valley at dusk, with an amber campfire, timber cabins, frosted pines and a winding frozen river below snowy mountain peaks.",
     "source": "assets/thumbnails/frostline.svg",
     "method": "Original locally illustrated SVG sampled at 480 by 270 and scaled to a lossless 960 by 540 WebP."
+  },
+  {
+    "id": "railweaver",
+    "title": "RAILWEAVER",
+    "prompt": "A steam locomotive winds through an isometric alpine valley and crosses a red steel railway bridge. Warm village houses, dense green spruce, sunlit crops and a blue-green river frame the railway.",
+    "source": "assets/thumbnails/railweaver.svg",
+    "method": "Original local vector illustration rendered to a lossless 960 by 540 WebP."
   }
 ]

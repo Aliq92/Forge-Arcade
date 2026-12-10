@@ -42,7 +42,8 @@ const CARD_THUMBNAILS = new Set([
   "neon-forge",
   "domino-disaster",
   "terraform",
-  "frostline"
+  "frostline",
+  "railweaver"
 ]);
 // Pixel availability is explicit: future SVG-only entries stay on their SVG.
 const PIXEL_CARD_IDS = new Set([
@@ -87,7 +88,8 @@ const PIXEL_CARD_IDS = new Set([
   "neon-forge",
   "domino-disaster",
   "terraform",
-  "frostline"
+  "frostline",
+  "railweaver"
 ]);
 function cardArtworkHTML(game) {
   if (!CARD_THUMBNAILS.has(game.id)) return '<span class="art-code">' + game.title.charAt(0) + '</span>';

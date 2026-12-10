@@ -46,7 +46,7 @@ function webpMetadata(buffer){
 test('artwork manifest covers exactly the artwork-enabled experiences',()=>{
  const ids=manifest.map(item=>item.id),context=registry();
  const registered=Array.from(vm.runInContext('GAMES.filter(game=>!game.hidden || CARD_THUMBNAILS.has(game.id)).map(game=>game.id)',context));
- assert.equal(ids.length,42);assert.equal(new Set(ids).size,ids.length);assert.deepEqual([...ids].sort(),registered.sort());
+ assert.equal(ids.length,43);assert.equal(new Set(ids).size,ids.length);assert.deepEqual([...ids].sort(),registered.sort());
 });
 
 test('all distinct card illustrations exist as lossless 960 by 540 WebP files',()=>{

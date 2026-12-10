@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172e27">
+  <meta name="description" content="Build a miniature railway, run local passenger and freight services, and grow a valley of living settlements.">
+  <title>RAILWEAVER · Forge Arcade</title>
+  <link rel="icon" href="../../assets/thumbnails/railweaver.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="game" id="game">
+    <header class="hud">
+      <div class="wordmark">
+        <div class="brand-icon" data-icon="train" aria-hidden="true"></div>
+        <div><a class="back" href="../../index.html">‹ Forge Arcade</a><h1>Railweaver</h1></div>
+      </div>
+      <div class="metrics" aria-label="Railway statistics">
+        <div class="metric funds"><span data-icon="coins"></span><div><small>Funds</small><strong id="funds">8,800 cr</strong></div></div>
+        <div class="metric population"><span data-icon="people"></span><div><small>Population</small><strong id="population">—</strong></div></div>
+        <div class="metric forecast"><span data-icon="sun"></span><div><small id="season">Spring</small><strong id="weather">Clear</strong></div></div>
+        <div class="metric level"><span data-icon="flag"></span><div><small>Company</small><strong id="level">Level 1</strong></div></div>
+      </div>
+      <div class="hud-actions">
+        <div class="clock-buttons" role="group" aria-label="Simulation speed">
+          <button type="button" data-speed="0" title="Pause" aria-label="Pause" data-icon="pause"></button>
+          <button type="button" data-speed="1" title="Normal speed">1×</button>
+          <button type="button" data-speed="2" title="Double speed">2×</button>
+          <button type="button" data-speed="4" title="Quadruple speed">4×</button>
+        </div>
+        <button class="mode-button icon-button" data-panel="modes" title="Game modes"><span data-icon="layers"></span><span>Modes</span></button>
+        <button class="icon-button" data-panel="settings" data-icon="settings" title="Settings" aria-label="Settings"></button>
+      </div>
+    </header>
+    <section class="world" id="world" aria-label="Railway world">
+      <canvas id="landscape" tabindex="0" aria-label="Interactive isometric railway. Drag to pan. Use the keyboard or map controls to zoom."></canvas>
+      <section class="territory" aria-label="Region"><span class="territory-icon" data-icon="map"></span><div><strong id="region">Alder Valley</strong><small id="mode-name">Railway Campaign</small></div></section>
+      <div class="view-controls" role="group" aria-label="Camera controls">
+        <button class="icon-button" type="button" data-action="zoomin" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+        <button class="icon-button" type="button" data-action="zoomout" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+        <button class="icon-button" type="button" data-action="fit" data-icon="focus" aria-label="Show whole map" title="Show whole map"></button>
+        <button class="icon-button" type="button" data-action="cinematic" data-icon="camera" aria-label="Follow train" title="Cinematic camera"></button>
+      </div>
+      <section class="mission-card" id="mission" aria-label="Mission tracker"></section>
+      <section class="side-panel" id="panel" aria-label="Management panel" hidden><header><h2 id="panel-title"></h2><button class="icon-button" type="button" data-action="close" data-icon="close" aria-label="Close panel"></button></header><div class="panel-body" id="panel-body"></div></section>
+      <section class="atlas" id="atlas" aria-label="Overview minimap">
+        <header><span data-icon="map"></span><strong>Network map</strong><button class="icon-button" type="button" data-action="minimap" data-icon="minus" aria-label="Collapse minimap"></button></header>
+        <canvas id="minimap" width="220" height="125" tabindex="0" aria-label="Minimap with clickable cities, industries, and trains"></canvas>
+        <div class="map-legend"><span><i></i> Town</span><span><i></i> Industry</span><span><i></i> Train</span></div>
+      </section>
+      <div class="construction">
+        <div class="build-extra" id="build-extra" hidden></div>
+        <div class="build-feedback" id="build-feedback" aria-live="polite" hidden></div>
+        <div class="build-tools" id="tools" role="group" aria-label="Construction tools"></div>
+      </div>
+      <nav class="management" aria-label="Railway management">
+        <button data-panel="trains"><span data-icon="train"></span><span>Trains</span></button>
+        <button data-panel="routes"><span data-icon="route"></span><span>Routes</span></button>
+        <button data-panel="sites"><span data-icon="factory"></span><span>Sites</span></button>
+        <button data-panel="finance"><span data-icon="coins"></span><span>Finances</span></button>
+        <button data-panel="research"><span data-icon="flask"></span><span>Research</span></button>
+        <button data-panel="campaign"><span data-icon="flag"></span><span>Missions</span></button>
+      </nav>
+      <div id="cinema" class="cinema" hidden></div>
+      <div id="toast" class="toast" role="status" hidden></div>
+      <div id="confetti" class="confetti" aria-hidden="true" hidden></div>
+    </section>
+    <dialog id="result" aria-label="Mission complete"></dialog>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
